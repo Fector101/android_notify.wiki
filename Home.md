@@ -146,6 +146,6 @@ We welcome contributions! Follow these steps:
 ---
 
 ## 📬 Support
-For further assistance, feel free to open an issue on our [[GitHub Issues](https://github.com/Fector101/android_notify/issues)](https://github.com/Fector101/android_notify/issues) page.
+For further assistance, feel free to open an issue on our [GitHub Issues](https://github.com/Fector101/android_notify/issues) page.
 
 Happy coding! 🚀
