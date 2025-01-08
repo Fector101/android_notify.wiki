@@ -4,16 +4,16 @@ Welcome to the **Android-Notify** Wiki! This documentation serves as a comprehen
 
 ## 📚 Table of Contents
 
-1. <a href="#introduction">Introduction</a>
-2. <a href="#getting-started">Getting Started</a>
-3. <a href="#notification-styles">Notification Styles</a>
-4. <a href="#advanced-features">Advanced Features</a>
-5. <a href="#permission-management">Permission Management</a>
-6. <a href="#error-handling">Error Handling</a>
-7. <a href="#best-practices">Best Practices</a>
-8. <a href="#contribution-guide">Contribution Guide</a>
-9. <a href="#faqs">FAQs</a>
-10. <a href="#troubleshooting">Troubleshooting</a>
+1. <a href="#-introduction">Introduction</a>
+2. <a href="#-getting-started">Getting Started</a>
+3. <a href="#-notification-styles">Notification Styles</a>
+4. <a href="#-advanced-features">Advanced Features</a>
+5. <a href="#-permission-management">Permission Management</a>
+6. <a href="#-error-handling">Error Handling</a>
+7. <a href="#-best-practices">Best Practices</a>
+8. <a href="#-contribution-guide">Contribution Guide</a>
+9. <a href="#-faqs">FAQs</a>
+10. <a href="#-troubleshooting">Troubleshooting</a>
 
 
 
