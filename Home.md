@@ -4,16 +4,18 @@ Welcome to the **Android-Notify** Wiki! This documentation serves as a comprehen
 
 ## 📚 Table of Contents
 
-1. [[Introduction](https://github.com/Fector101/android_notify/wiki/_new#introduction)](#introduction)
-2. [[Getting Started](https://github.com/Fector101/android_notify/wiki/_new#getting-started)](#getting-started)
-3. [[Notification Styles](https://github.com/Fector101/android_notify/wiki/_new#notification-styles)](#notification-styles)
-4. [[Advanced Features](https://github.com/Fector101/android_notify/wiki/_new#advanced-features)](#advanced-features)
-5. [[Permission Management](https://github.com/Fector101/android_notify/wiki/_new#permission-management)](#permission-management)
-6. [[Error Handling](https://github.com/Fector101/android_notify/wiki/_new#error-handling)](#error-handling)
-7. [[Best Practices](https://github.com/Fector101/android_notify/wiki/_new#best-practices)](#best-practices)
-8. [[Contribution Guide](https://github.com/Fector101/android_notify/wiki/_new#contribution-guide)](#contribution-guide)
-9. [[FAQs](https://github.com/Fector101/android_notify/wiki/_new#faqs)](#faqs)
-10. [[Troubleshooting](https://github.com/Fector101/android_notify/wiki/_new#troubleshooting)](#troubleshooting)
+1. <a href="#introduction">Introduction</a>
+2. <a href="#getting-started">Getting Started</a>
+3. <a href="#notification-styles">Notification Styles</a>
+4. <a href="#advanced-features">Advanced Features</a>
+5. <a href="#permission-management">Permission Management</a>
+6. <a href="#error-handling">Error Handling</a>
+7. <a href="#best-practices">Best Practices</a>
+8. <a href="#contribution-guide">Contribution Guide</a>
+9. <a href="#faqs">FAQs</a>
+10. <a href="#troubleshooting">Troubleshooting</a>
+
+
 
 ---
 
