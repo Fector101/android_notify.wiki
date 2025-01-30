@@ -80,7 +80,7 @@ notification.send()
 
 - Use `from android_notify import NotificationStyles` to safely get style names.
 
-#### Example: Progress Notification Style
+#### Progress-Bar Style
 
 A Notification with moving progress-bar.
 
@@ -98,7 +98,7 @@ notification.send()
 **Sample Image:**
 ![progress img sample](https://raw.githubusercontent.com/Fector101/android_notify/main/docs/imgs/progress.jpg)
 
-#### Big Text Notification Style
+#### Big Text Style
 
 A Notification that acts as a email having a `title` and main message, When dropdown button clicked then main `message` replaces `title`
 
@@ -113,7 +113,7 @@ notification = Notification(
 
 ![big_text img sample](https://raw.githubusercontent.com/Fector101/android_notify/main/docs/imgs/big_text.jpg)
 
-#### Inbox Notification Style
+#### Inbox Style
 
 A Notification with multipule-lines, use the newline-escape to indicate `\n`
 
@@ -158,7 +158,7 @@ notification.send()
 **Sample Image:**  
 ![large_icon img sample](https://raw.githubusercontent.com/Fector101/android_notify/main/docs/imgs/large_icon.jpg)
 
-#### Big-Picture Notification Style
+#### Big-Picture Style
 
 A Notification with a large icon at the right side.
 
@@ -177,7 +177,7 @@ notification.send()
 **Sample Image:**
 ![big_picture img sample](https://raw.githubusercontent.com/Fector101/android_notify/main/docs/imgs/bigpicturenoti.jpg)
 
-#### For Both Imgs Notification Style
+#### For Both Imgs Style
 
 A Notification with a large icon and big picture.
 
