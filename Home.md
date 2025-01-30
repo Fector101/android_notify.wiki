@@ -140,7 +140,7 @@ notification.send()
 2. Local Images
     - All local Images should be sub relative to your main.py (images should be in App's Folder)
 
-#### Large-Icon Notification Style
+#### Large-Icon Style
 
 A Notification with a large icon at the right side.
 
