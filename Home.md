@@ -88,11 +88,11 @@ A Notification with moving progress-bar.
 notification = Notification(
     title='Downloading...',
     message='0% complete',
-    style=NotificationStyles.PROGRESS, # progress
     progress_max_value=100,
     progress_current_value=0
 )
 notification.send()
+notification.updateProgressBar(50)
 ```
 
 **Sample Image:**
@@ -105,10 +105,9 @@ A Notification that acts as a email having a `title` and main message, When drop
 ```python
 notification = Notification(
     title="Article",
-    subject="Histroy of Loerm Ipsuim"
-    message="Lorem Ipsum is simply dummy text of the printing and ...",
-    style=NotificationStyles.BIG_TEXT # big_text
+    message="Histroy of Loerm Ipsuim"
 )
+notification.setBigText("Lorem Ipsum is simply dummy text of the printing and ...")
 ```
 
 ![big_text img sample](https://raw.githubusercontent.com/Fector101/android_notify/main/docs/imgs/big_text.jpg)
@@ -119,10 +118,12 @@ A Notification with multipule-lines, use the newline-escape to indicate `\n`
 
 ```python
 notification = Notification(
-    title='Inbox Notification',
-    message='Line 1\nLine 2\nLine 3',
-    style=NotificationStyles.INBOX # inbox
+    title="5 New mails from Frank",
+    message="Check them out"
 )
+notification.addLine("Re: Planning")
+notification.addLine("Delivery on its way")
+notification.addLine("Follow-up")
 notification.send()
 
 ```
@@ -146,11 +147,10 @@ A Notification with a large icon at the right side.
 
 ```python
 notification = Notification(
-    title="FabianDev_",
-    message="A twitter about some programming stuff",
-    style=NotificationStyles.LARGE_ICON, # large_icon
-    large_icon_path="assets/imgs/profile.png"
+    title="FabianCodes",
+    message="A twitter about some programming stuff"
 )
+notification.setLargeIcon("assets/imgs/profile.png")
 notification.send()
 
 ```
@@ -165,10 +165,9 @@ A Notification with a large icon at the right side.
 ```python
 notification = Notification(
     title='Picture Alert!',
-    message='This notification includes an image.',
-    style=NotificationStyles.BIG_PICTURE, # big_picture
-    big_picture_path="assets/imgs/photo.png"
+    message='This notification includes an image.'
 )
+notification.setBigPicture("assets/imgs/photo.png")
 notification.send()
 
 ```
@@ -184,11 +183,10 @@ A Notification with a large icon and big picture.
 ```python
 notification = Notification(
     title='MovieUpdates_007',
-    message='Movie Update: SANDMAN just got renewed',
-    style=NotificationStyles.BOTH_IMGS, # both_imgs
-    large_icon_path="assets/imgs/profile.png",
-    big_picture_path="assets/imgs/photo.png"
+    message='Movie Update: SANDMAN just got renewed'
 )
+notification.setLargeIcon("assets/imgs/profile.png")
+notification.setBigPicture("assets/imgs/photo.png")
 notification.send()
 
 ```
@@ -249,12 +247,17 @@ Notifications are organized into channels, Custom Channel Name's Gives User abil
 - Custom Channel Name's Gives User ability to turn on/off specific
 
 ```python
-notification = Notification(
+Notification.createChannel(
+    channel_id="downloads_notifications",
+    channel_name="Download Notifications"  # Will create User-visible name "Download Notifications"
+    description="For Receiving download info" # v1.59+
+)
+Notification(
     title="Download finished",
     message="How to Catch a Fish.mp4",
-    channel_name="Download Notifications",  # Will create User-visible name "Download Notifications"
-    channel_id="downloads_notifications"  # Optional: specify custom channel ID
+    channel_id="downloads_notifications"
 )
+
 ```
 
 **Sample Image:**  
@@ -318,5 +321,3 @@ We welcome contributions! Follow these steps:
 ## 📬 Support
 
 For further assistance, feel free to open an issue on our [GitHub Issues](https://github.com/Fector101/android_notify/issues) page.
-
-Happy coding! 🚀
