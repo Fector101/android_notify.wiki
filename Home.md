@@ -2,7 +2,7 @@
 
 Welcome to the **Android-Notify** Wiki! This documentation serves as a comprehensive guide to help you understand, configure, and utilize the library effectively.
 
-## 📚 Table of Contents
+## Table of Contents
 
 1. <a href="#-introduction">Introduction</a>
 2. <a href="#-getting-started">Getting Started</a>
@@ -17,7 +17,7 @@ Welcome to the **Android-Notify** Wiki! This documentation serves as a comprehen
 
 ---
 
-## 📖 Introduction
+## Introduction
 
 **Android-Notify** is a Python library for creating and managing Android notifications in Kivy Android applications. It simplifies the process of sending customized notifications with various styles while handling Android-specific nuances.
 
@@ -30,7 +30,7 @@ Key Features:
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Installation
 
@@ -66,7 +66,7 @@ notification.send()
 
 ---
 
-## 🎨 Notification Styles
+## Notification Styles
 
 ### Supported Styles
 
@@ -193,7 +193,7 @@ notification.send()
 
 ---
 
-## ⚙️ Advanced Features
+## Advanced Features
 
 - **Update Notifications:** Dynamically change the title or message.
 - **Silent Notifications:** Notifications without sound or alerts.
@@ -265,7 +265,7 @@ Notification(
 
 ---
 
-## 🔑 Permission Management
+## Permission Management
 
 - Ensure `android.permissions = POST_NOTIFICATIONS` permission is declared.
 - Ensure `android.permissions = INTERNET` permission is declared, For Online Images in Notification.
@@ -273,7 +273,7 @@ Notification(
 
 ---
 
-## 🛠️ Error Handling
+## Error Handling
 
 - Missing image files will print all visible files.
 - Invalid style names suggest alternatives.
@@ -281,7 +281,7 @@ Notification(
 
 ---
 
-## 🌟 Best Practices
+## Best Practices
 
 - Use `from android_notify import NotificationStyles` to get style names.
 - Use meaningful channel names.
@@ -290,7 +290,7 @@ Notification(
 
 ---
 
-## 🤝 Contribution Guide
+## Contribution Guide
 
 We welcome contributions! Follow these steps:
 
@@ -301,16 +301,14 @@ We welcome contributions! Follow these steps:
 
 ---
 
-## ❓ FAQs
+## FAQs
 
-- **Q:** Does it work on non-Android devices?
-  - **A:** No, it’s designed specifically for Android.
 - **Q:** How do I debug notifications?
   - **A:** Enable logs with `Notification.logs = True`.
 
 ---
 
-## 🐞 Troubleshooting
+## Troubleshooting
 
 - Enable logs for debugging.
 - Verify paths to image files.
@@ -318,6 +316,6 @@ We welcome contributions! Follow these steps:
 
 ---
 
-## 📬 Support
+## Support
 
 For further assistance, feel free to open an issue on our [GitHub Issues](https://github.com/Fector101/android_notify/issues) page.
