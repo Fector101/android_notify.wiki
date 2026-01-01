@@ -78,8 +78,6 @@ notification.send()
 6. **Large Icon**: Custom icons in notifications.
 7. **Both Imgs** - Combines big picture and large icon.
 
-- Use `from android_notify import NotificationStyles` to safely get style names.
-
 #### Progress-Bar Style
 
 A Notification with moving progress-bar.
