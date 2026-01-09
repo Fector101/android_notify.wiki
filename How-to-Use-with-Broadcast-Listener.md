@@ -1,4 +1,3 @@
-# Use with Broadcast Listener in kivy
 
 This enables you to use Buttons to choose actions without having to enter your app.
 
