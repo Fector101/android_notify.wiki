@@ -15,7 +15,7 @@ requirements = python3, kivy, pyjnius, android-notify>=1.60.6
 
 - Change `package` variable with values in your `buildozer.spec` -> `"package.domain.package.name"`
 
-- Using actions `ACTION_STOP` and `ACTION_SKIP`, Note Actions can actually be named anything.
+- Using actions `ACTION_RESUME`, `ACTION_PAUSE` and `ACTION_STOP`, Note Actions can be named anything.
 
 
 ```py
