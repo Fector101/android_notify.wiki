@@ -35,8 +35,9 @@ def after_apk_build(toolchain: ToolchainCL):
               android:enabled="true"
               android:exported="false">
         <intent-filter>
+            <action android:name="ACTION_RESUME" />
+            <action android:name="ACTION_PAUSE" />
             <action android:name="ACTION_STOP" />
-            <action android:name="ACTION_SKIP" />
         </intent-filter>
     </receiver>
     '''
@@ -57,8 +58,9 @@ def after_apk_build(toolchain: ToolchainCL):
 
 from android_notify import Notification
 notification = Notification(title="Reciver Notification")
+notification.addButton(text="Resume", receiver_name="CarouselReceiver", action="ACTION_RESUME")
+notification.addButton(text="Pause", receiver_name="CarouselReceiver", action="ACTION_PAUSE")
 notification.addButton(text="Stop", receiver_name="CarouselReceiver", action="ACTION_STOP")
-notification.addButton(text="Skip", receiver_name="CarouselReceiver", action="ACTION_SKIP")
 ```
 
 
