@@ -95,6 +95,7 @@ service.start(mActivity, str(port))
 ### In Service Write Port and Start Server 
 write the port for java reciever to see.
 ```python
+#./services/wallpaper.py
 import os, threading, traceback, time
 from jnius import autoclass
 
@@ -200,6 +201,8 @@ except Exception as e:
 ### Sending data to service from Java Receiver
 
 ```java
+// src/CarouselReceiver.java
+
 package org.wally.waller;
 
 import android.content.BroadcastReceiver;
