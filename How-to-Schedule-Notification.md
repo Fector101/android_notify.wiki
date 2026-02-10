@@ -23,7 +23,7 @@ p4a.hook = ./hook.py
 Create `src/TheReceiver.java`
 The java file starts your python service.
 
-- Change `org.wally.waller` variable with values in your `buildozer.spec` -> `"package.domain.package.name"
+- Change `org.wally.waller` variable with values in your `buildozer.spec` -> `"package.domain.package.name"`
 - Edit first and second line
 
 ```java
