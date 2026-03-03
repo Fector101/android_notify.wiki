@@ -1,6 +1,8 @@
 
 This enables you to use Buttons to choose actions without having to enter your app.
 
+Side Note: For something more simple but requires opening app checkout [callback with buttons](https://android-notify.vercel.app/components#buttons)
+
 ## Point to needed files
 
 ```ini
