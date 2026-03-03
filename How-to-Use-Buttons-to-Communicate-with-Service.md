@@ -8,13 +8,14 @@ For Communicating with Service from notification Buttons Using `python-osc`
 android.add_src = src
 p4a.hook = p4a/hook.py
 services = Wallpapercarousel:./services/wallpaper.py:foreground
-requirements = python3, kivy, pyjnius, android-notify, python-osc
+requirements = python3, kivy, pyjnius, android_notify==1.60.10, python-osc
+android.gradle_dependencies = androidx.core:core-ktx:1.12.0
 android.permissions = INTERNET, POST_NOTIFICATIONS
 ```
 
 
 
-## Insert receiver and service type to xml through p4a.hook
+## Insert receiver and service type to XML through p4a.hook
 
 - Change `package` variable with values in your `buildozer.spec` -> `"package.domain.package.name"`
 
@@ -24,7 +25,7 @@ android.permissions = INTERNET, POST_NOTIFICATIONS
 ```py
 # p4a/hook.py
 from pathlib import Path
-from pythonforandroid.toolchain import ToolchainCL
+from pythonforandroid.toolchain import ToolchainCL #type: ignore
 
 def after_apk_build(toolchain: ToolchainCL):
     manifest_file = Path(toolchain._dist.dist_dir) / "src" / "main" / "AndroidManifest.xml"
@@ -69,13 +70,13 @@ def after_apk_build(toolchain: ToolchainCL):
         print("Failed to add receiver")
 ```
 
-### Start Serivce From App 
+### Start Service From App 
 
 In `main.py` get free `port` and send to `Service`
 
 ```python
 import socket
-from android import mActivity
+from android import mActivity #type: ignore
 from jnius import autoclass
 
 def get_free_port():
@@ -93,7 +94,7 @@ service.start(mActivity, str(port))
 ```
 
 ### In Service Write Port and Start Server 
-write the port for java reciever to see.
+write the port for java receiver to see.
 ```python
 #./services/wallpaper.py
 import os, threading, traceback, time
@@ -101,7 +102,6 @@ from jnius import autoclass
 
 from android_notify import Notification
 from android_notify.config import get_python_service
-from android_notify.core import get_app_root_path
 
 from pythonosc import dispatcher, osc_server
 
@@ -109,28 +109,23 @@ BuildVersion = autoclass("android.os.Build$VERSION")
 ServiceInfo = autoclass("android.content.pm.ServiceInfo")
 
 
-# get and store port for java
+# get sent port from main UI
 def get_service_port():
+    port = 5006
     try:
-        service_port = int(os.environ.get('PYTHON_SERVICE_ARGUMENT', '5006'))
+        port = int(os.environ.get('PYTHON_SERVICE_ARGUMENT', '5006'))
     except (TypeError, ValueError):
-        service_port = 5006
-
-    try:
-        service_server_store_path = os.path.join(get_app_root_path(), 'port.txt')
-        with open(service_server_store_path, "w") as f:
-            f.write(str(service_port))
-    except Exception as error_write_port:
-        print("python service Error writing service port:", error_write_port)
-        traceback.print_exc()
-    return service_port
+        print("python getting PORT!")
+    return port
 
 
 # Start foreground service
 service = get_python_service()
+service_port = get_service_port()
 foreground_type = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC if BuildVersion.SDK_INT >= 30 else 0
 
 notification = Notification(title="Hey From Service", name="i_have_a_name")
+notification.setData({"service_port": service_port}) # Save for JAVA
 notification.addButton(text="Resume", receiver_name="CarouselReceiver", action="ACTION_RESUME")
 notification.addButton(text="Pause", receiver_name="CarouselReceiver", action="ACTION_PAUSE")
 notification.addButton(text="Stop", receiver_name="CarouselReceiver", action="ACTION_STOP")
@@ -187,7 +182,7 @@ myDispatcher.map("/pause", myWallpaperReceiver.pause)
 myDispatcher.map("/resume", myWallpaperReceiver.resume)
 myDispatcher.map("/stop", myWallpaperReceiver.stop)
 
-server = osc_server.ThreadingOSCUDPServer(("0.0.0.0", get_service_port()), myDispatcher)
+server = osc_server.ThreadingOSCUDPServer(("0.0.0.0", service_port), myDispatcher)
 
 try:
     server.serve_forever()
@@ -227,22 +222,18 @@ public class CarouselReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         Toast.makeText(context, "Action received: " + action, Toast.LENGTH_LONG).show();
 
-        // Read port.txt from app path
-        File portFile = new File(
-        context.getFilesDir().getAbsolutePath() + "/app/port.txt"
-        );
-        if (!portFile.exists()) {
-            Log.e(TAG, "port.txt not found! in python app");
-            return;
-        }
-
+        // Read port sent by Service
         int port = 5006; // default
-        try (BufferedReader br = new BufferedReader(new FileReader(portFile))) {
-            String line = br.readLine();
-            if (line != null) port = Integer.parseInt(line.trim());
-        } catch (Exception e) {
-            Log.e(TAG, "Error reading port.txt from python service", e);
-            return;
+        String portStr = intent.getStringExtra("service_port");
+        if (portStr != null && !portStr.isEmpty()) {
+            try {
+                int port = Integer.parseInt(portStr.trim());
+                Log.d(TAG, "Service port obtained from Intent: " + port);
+            } catch (NumberFormatException e) {
+                Log.e(TAG, "Invalid service_port in Intent: " + portStr + ", using fallback", e);
+            }
+        }else{
+            Log.e(TAG, "Error reading port from intent, using default port: " + port, e);
         }
 
         // Determine OSC message
