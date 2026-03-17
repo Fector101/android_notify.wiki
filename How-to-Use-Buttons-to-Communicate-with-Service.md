@@ -130,7 +130,7 @@ notification.addButton(text="Resume", receiver_name="CarouselReceiver", action="
 notification.addButton(text="Pause", receiver_name="CarouselReceiver", action="ACTION_PAUSE")
 notification.addButton(text="Stop", receiver_name="CarouselReceiver", action="ACTION_STOP")
 
-builder = notification.start_building()
+builder = notification.fill_args()
 service.startForeground(notification.id, builder.build(), foreground_type)
 service.setAutoRestartService(True)  # auto-restart if killed
 
