@@ -10,7 +10,7 @@ p4a.hook = p4a/hook.py
 services = Wallpapercarousel:./services/wallpaper.py:foreground
 requirements = python3, kivy, pyjnius, android_notify==1.60.10, python-osc
 android.gradle_dependencies = androidx.core:core-ktx:1.12.0
-android.permissions = INTERNET, POST_NOTIFICATIONS
+android.permissions = INTERNET, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC
 ```
 
 
