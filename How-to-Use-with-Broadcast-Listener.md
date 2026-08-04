@@ -95,4 +95,7 @@ public class CarouselReceiver extends BroadcastReceiver {
 }
 ```
 
+### Help
+- on my android 15 device the buttons got grayed out when i forgot to the `p4a hook` that edits `AndroidManifest.xml`
+
 ### Working Sample App: [wallpaper carousel app](https://github.com/Fector101/wallpaper-carousel)
