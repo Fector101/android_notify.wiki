@@ -22,14 +22,10 @@ requirements = python3, kivy, pyjnius, https://github.com/Fector101/android_noti
 
 A small Java bridge file is required so transport controls from the notification reach Python. You won't write any Java; the whole file is copy-pasted from below, and you only only have to add the gradle dependency in your`buildozer.spec`
 
-4. Point buildozer to bridge in `buildozer.spec`:
+Point buildozer to bridge in `buildozer.spec`:
 
 ```ini
 android.gradle_dependencies = io.github.fector101:android-notify-music-bridge:1.0.1
-```
-
-```{note}
-If the Java file is missing the notification still builds, but the media buttons do nothing.
 ```
 
 ## Reading audio files
@@ -48,12 +44,10 @@ requestAllFilesAccess()
 
 ## Minimal example
 
-```{note}
 The notification is built when the sound finishes loading (its `on_load`
 event) and is dispatched automatically. `setSoundLoader` handles both call
 orders: wire it before the load completes (it waits for `on_load`), or after
 the sound is already loaded (it builds the notification immediately).
-```
 
 ```python
 import os
