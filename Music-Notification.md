@@ -27,8 +27,8 @@ Point buildozer to bridge in `buildozer.spec`:
 ```ini
 android.gradle_dependencies = io.github.fector101:android-notify-music-bridge:1.0.1
 ```
-If the Java file is missing the notification still builds, but the media buttons do nothing.
-
+> [!NOTE]
+> If the gradle_dependencies is missing, the notification will still build successfully, but the media control buttons and slider won't function.
 ## Reading audio files
 
 To load a track by absolute path (e.g. `/storage/emulated/0/Music/song.mp3`) you need to ask for **All files access** on Android 11+:
