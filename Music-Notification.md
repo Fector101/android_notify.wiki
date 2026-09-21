@@ -27,6 +27,7 @@ Point buildozer to bridge in `buildozer.spec`:
 ```ini
 android.gradle_dependencies = io.github.fector101:android-notify-music-bridge:1.0.1
 ```
+If the Java file is missing the notification still builds, but the media buttons do nothing.
 
 ## Reading audio files
 
