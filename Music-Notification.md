@@ -17,78 +17,15 @@ The music module is Android + Kivy only (it builds on `pyjnius` and Kivy's `Even
 Add `android-notify` to your `buildozer.spec` requirements (see [Installation](installation.md)):
 
 ```ini
-requirements = python3, kivy, pyjnius, android-notify
+requirements = python3, kivy, pyjnius, https://github.com/Fector101/android_notify/archive/main.zip
 ```
 
-A small Java bridge file is required so transport controls from the notification reach Python. You won't write any Java; the whole file is copy-pasted from below, and you only edit its **first line**.
+A small Java bridge file is required so transport controls from the notification reach Python. You won't write any Java; the whole file is copy-pasted from below, and you only only have to add the gradle dependency in your`buildozer.spec`
 
-1. Create a `src` folder next to your `buildozer.spec` and add `src/MediaSessionCallback.java` to it.
-2. Paste the contents below into that file.
-3. Edit the **first line only**: replace `com.example.android_notify` with your app's real package name, the one Android uses for your app. It comes from your `buildozer.spec`, for example `package.domain = org.example` and `package.name = myapp` make the line `package org.example.myapp;`.
-4. Point buildozer at the folder in `buildozer.spec`:
+4. Point buildozer to bridge in `buildozer.spec`:
 
 ```ini
-android.add_src = ./src
-```
-
-`src/MediaSessionCallback.java`:
-
-```java
-package com.example.android_notify; // TODO: replace with your buildozer.spec package.name
-
-import android.media.session.MediaSession;
-
-public class MediaSessionCallback extends MediaSession.Callback {
-
-    public interface MediaSessionListener {
-        void onPlay();
-        void onPause();
-        void onSeekTo(long pos);
-        void onSkipToNext();
-        void onSkipToPrevious();
-    }
-
-    private MediaSessionListener listener;
-
-    public MediaSessionCallback(MediaSessionListener listener) {
-        this.listener = listener;
-    }
-
-    @Override
-    public void onPlay() {
-        if (listener != null) {
-            listener.onPlay();
-        }
-    }
-
-    @Override
-    public void onPause() {
-        if (listener != null) {
-            listener.onPause();
-        }
-    }
-
-    @Override
-    public void onSeekTo(long pos) {
-        if (listener != null) {
-            listener.onSeekTo(pos);
-        }
-    }
-
-    @Override
-    public void onSkipToNext() {
-        if (listener != null) {
-            listener.onSkipToNext();
-        }
-    }
-
-    @Override
-    public void onSkipToPrevious() {
-        if (listener != null) {
-            listener.onSkipToPrevious();
-        }
-    }
-}
+android.gradle_dependencies = io.github.fector101:android-notify-music-bridge:1.0.1
 ```
 
 ```{note}
