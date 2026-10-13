@@ -1,7 +1,11 @@
 
 This enables you to use Buttons to choose actions without having to enter your app.
 
-Side Note: For something more simple but requires opening app checkout [callback with buttons](https://android-notify.vercel.app/components#buttons)
+After this page checkout [routing the intents to python callbacks](https://github.com/Fector101/android_notify/wiki/Routing-Broadcast-listener-to-Python) in python service
+
+
+Side Note:
+- For something more simple but requires opening app checkout [callback with buttons](https://android-notify.vercel.app/components#buttons)
 
 ## Point to needed files
 
