@@ -121,11 +121,12 @@ from jnius import PythonJavaClass, java_method, autoclass
 from android_notify import Notification
 from android_notify.config import get_package_name
 
+java_receiver_name = "CarouselReceiver"
 _package = get_package_name()
 _listener = None  # strong ref
 
 class CarouselButtonListener(PythonJavaClass):
-    __javainterfaces__ = [f'{_package.replace(".", "/")}/CarouselReceiver$CarouselButtonListener']
+    __javainterfaces__ = [f'{_package.replace(".", "/")}/{java_receiver_name}$CarouselButtonListener']
     __javacontext__ = 'app'
 
     @java_method('()V')
@@ -138,14 +139,14 @@ class CarouselButtonListener(PythonJavaClass):
 
 def register_carousel_button_listener():
     global _listener
-    CarouselReceiver = autoclass(f'{_package}.CarouselReceiver')
+    CarouselReceiver = autoclass(f'{_package}.{java_receiver_name}')
     _listener = CarouselButtonListener()
     CarouselReceiver.setListener(_listener)
 
 
 notification = Notification(title="Carousel")
-notification.addButton(text="Skip", receiver_name="CarouselReceiver", action="ACTION_SKIP")
-notification.addButton(text="Stop", receiver_name="CarouselReceiver", action="ACTION_STOP")
+notification.addButton(text="Skip", receiver_name=java_receiver_name,, action="ACTION_SKIP")
+notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
 ```
 
 `receiver_name` resolves to `<package>.CarouselReceiver`, so the Java class name must match.
