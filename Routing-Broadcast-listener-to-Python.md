@@ -121,7 +121,8 @@ public class CarouselReceiver extends BroadcastReceiver {
 import time
 from jnius import PythonJavaClass, java_method, autoclass
 from android_notify import Notification
-from android_notify.config import get_package_name
+
+from android_notify.config import get_package_name, get_python_service
 from android_notify.internal.java_classes import BuildVersion
 
 
@@ -154,7 +155,7 @@ register_carousel_button_listener()
 notification = Notification(title="Carousel")
 notification.addButton(text="Skip", receiver_name=java_receiver_name, action="ACTION_SKIP")
 notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
-notification.send()
+builder = notification.fill_args()
 
 service = get_python_service()
 foreground_type = 0
