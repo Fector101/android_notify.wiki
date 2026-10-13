@@ -145,7 +145,7 @@ def register_carousel_button_listener():
 
 
 notification = Notification(title="Carousel")
-notification.addButton(text="Skip", receiver_name=java_receiver_name,, action="ACTION_SKIP")
+notification.addButton(text="Skip", receiver_name=java_receiver_name, action="ACTION_SKIP")
 notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
 ```
 
