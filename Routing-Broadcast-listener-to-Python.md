@@ -149,7 +149,7 @@ def register_carousel_button_listener():
     CarouselReceiver.setListener(_listener)
 
 
-#Register it **from inside the service**, before you show the notification:
+# Register it **from inside the service**, before you show the notification:
 register_carousel_button_listener()
 
 notification = Notification(title="Carousel")
@@ -157,12 +157,9 @@ notification.addButton(text="Skip", receiver_name=java_receiver_name, action="AC
 notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
 builder = notification.fill_args()
 
+
+foreground_type = autoclass("android.content.pm.ServiceInfo").FOREGROUND_SERVICE_TYPE_SPECIAL_USE if BuildVersion.SDK_INT >= 34 else 0
 service = get_python_service()
-foreground_type = 0
-if BuildVersion.SDK_INT >= 34:
-    # Required type on Android 14+ (SDK 34), 0 on older devices
-    ServiceInfo = autoclass("android.content.pm.ServiceInfo")
-    foreground_type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 service.startForeground(notification.id, builder.build(), foreground_type)
 
 
