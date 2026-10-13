@@ -7,22 +7,19 @@ page does the same job by sending OSC/UDP to the service.
 
 ## Point to needed files
 
-Let's say your service name is `Wallpapercarousel`
+Let's say your service name is `Wallpapercarousel` and your service file name is `wallpaper.py`
 
 ```ini
 # buildozer.spec
 android.add_src = src
 p4a.hook = p4a/hook.py
-services = Wallpapercarousel:./services/wallpaper.py:foreground
+services = Wallpapercarousel:./wallpaper.py:foreground
 requirements = python3, kivy, pyjnius, android-notify>=1.60.6
 ```
 
 ## Add the receiver in p4a.hook
 
 - Change `package` to your `buildozer.spec` -> `"package.domain.package.name"`.
-- Add `android:process` (p4a gives every `services =` entry one, e.g. `:service_Wallpapercarousel`). The
-  receiver must be delivered in the *same* process as the listener, otherwise the Python
-  object you registered isn't visible and the tap is dropped.
 
 ```python
 # p4a/hook.py
@@ -32,6 +29,7 @@ from pythonforandroid.toolchain import ToolchainCL #type: ignore
 package = "org.wally.waller"
 service_name = "Wallpapercarousel"
 java_receiver_name = "CarouselReceiver"
+
 def after_apk_build(toolchain: ToolchainCL):
     manifest_file = Path(toolchain._dist.dist_dir) / "src" / "main" / "AndroidManifest.xml"
     old_manifest = manifest_file.read_text(encoding="utf-8")
@@ -56,7 +54,6 @@ def after_apk_build(toolchain: ToolchainCL):
 ## Broadcast Listener (Java)
 
 - Change the first line to your `buildozer.spec` -> `"package.domain.package.name"`.
-- `onReceive` runs on the main thread, so blocking work goes on a `new Thread(...)`.
 
 ```java
 // src/CarouselReceiver.java
@@ -107,8 +104,8 @@ public class CarouselReceiver extends BroadcastReceiver {
 
 ## Python Listener
 
-- Use `get_package_name()` instead of typing the package — it returns the package the app
-  was actually built with, so the same code works for any `package.domain`/`package.name`.
+- Use `get_package_name()` instead of typing the package, it returns the package the app
+  was actually built with to avoid typing errors.
 - Keep a **strong reference** to the listener (a module global). A jnius proxy that only
   Java holds can be garbage-collected and the calls silently stop.
 
