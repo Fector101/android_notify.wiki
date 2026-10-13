@@ -1,5 +1,6 @@
 To Run your **Python** code from a Notification Button without opening the app and
-**without `python-osc`**, The Java receiver forwards the tap straight to a Python
+**without `python-osc`**.  
+The Java receiver forwards the tap straight to a Python
 listener object in the same process.
 
 Side Note: The older [Communicate with Service](How-to-Use-Buttons-to-Communicate-with-Service)
@@ -92,11 +93,16 @@ public class CarouselReceiver extends BroadcastReceiver {
         }
 
 
-        switch (action == null ? "" : action) {
-            case "ACTION_SKIP": current.onSkip(); break;
-            case "ACTION_STOP": current.onStop(); break;
-            default: Log.w(TAG, "Unknown action: " + action);
-        }
+    switch (action) {
+        case "ACTION_STOP":
+            current.onStop();
+            break;
+        case "ACTION_SKIP":
+            current.onSkip();
+            break;
+        default:
+            Log.w(TAG, "Unknown action from notification: " + action);
+    }
 
     }
 }
