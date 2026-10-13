@@ -14,8 +14,9 @@ Let's say your service name is `Wallpapercarousel` and your service file name is
 # buildozer.spec
 android.add_src = src
 p4a.hook = p4a/hook.py
-services = Wallpapercarousel:./wallpaper.py
+services = Wallpapercarousel:./wallpaper.py:foreground:foregroundServiceType=specialUse
 requirements = python3, kivy, pyjnius, android-notify>=1.60.6
+android.permissions = FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS
 ```
 
 ## Add the receiver in p4a.hook
@@ -117,9 +118,12 @@ public class CarouselReceiver extends BroadcastReceiver {
 
 ```python
 # ./wallpaper.py
+import time
 from jnius import PythonJavaClass, java_method, autoclass
 from android_notify import Notification
 from android_notify.config import get_package_name
+from android_notify.internal.java_classes import BuildVersion
+
 
 java_receiver_name = "CarouselReceiver"
 _package = get_package_name()
@@ -152,8 +156,14 @@ notification.addButton(text="Skip", receiver_name=java_receiver_name, action="AC
 notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
 notification.send()
 
+service = get_python_service()
+foreground_type = 0
+if BuildVersion.SDK_INT >= 34:
+    # Required type on Android 14+ (SDK 34), 0 on older devices
+    ServiceInfo = autoclass("android.content.pm.ServiceInfo")
+    foreground_type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+service.startForeground(notification.id, builder.build(), foreground_type)
 
-import time
 
 fmt = lambda s: f"{int(s//3600)}h {int((s%3600)//60)}m {int(s%60)}s"
 start = time.time()
