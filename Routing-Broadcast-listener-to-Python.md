@@ -25,7 +25,7 @@ requirements = python3, kivy, pyjnius, android-notify>=1.60.6
 ```python
 # p4a/hook.py
 from pathlib import Path
-from pythonforandroid.toolchain import ToolchainCL #type: ignore
+from pythonforandroid.toolchain import ToolchainCL
 
 package = "org.wally.waller"
 service_name = "Wallpapercarousel"
@@ -52,7 +52,7 @@ def after_apk_build(toolchain: ToolchainCL):
     print("Receiver added" if old_manifest != new_manifest else "Failed to add receiver")
 ```
 
-## Broadcast Listener (Java)
+## Broadcast Listener
 
 - Change the first line to your `buildozer.spec` -> `"package.domain.package.name"`.
 
