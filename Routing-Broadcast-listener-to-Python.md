@@ -14,7 +14,7 @@ Let's say your service name is `Wallpapercarousel` and your service file name is
 # buildozer.spec
 android.add_src = src
 p4a.hook = p4a/hook.py
-services = Wallpapercarousel:./wallpaper.py:foreground
+services = Wallpapercarousel:./wallpaper.py
 requirements = python3, kivy, pyjnius, android-notify>=1.60.6
 ```
 
@@ -131,11 +131,11 @@ class CarouselButtonListener(PythonJavaClass):
 
     @java_method('()V')
     def onSkip(self):
-        print("Python got: SKIP")
+        notification.updateMessage("Python got: SKIP")
 
     @java_method('()V')
     def onStop(self):
-        print("Python got: STOP")
+        notification.updateMessage("Python got: STOP")
 
 def register_carousel_button_listener():
     global _listener
@@ -144,20 +144,30 @@ def register_carousel_button_listener():
     CarouselReceiver.setListener(_listener)
 
 
+#Register it **from inside the service**, before you show the notification:
+register_carousel_button_listener()
+
 notification = Notification(title="Carousel")
 notification.addButton(text="Skip", receiver_name=java_receiver_name, action="ACTION_SKIP")
 notification.addButton(text="Stop", receiver_name=java_receiver_name, action="ACTION_STOP")
+notification.send()
+
+
+import time
+
+fmt = lambda s: f"{int(s//3600)}h {int((s%3600)//60)}m {int(s%60)}s"
+start = time.time()
+END_TIME = 6 * 3600
+while True:
+    elapsed = time.time() - start
+    if elapsed >= END_TIME:
+        notification.updateTitle(f"Total runtime {fmt(elapsed)}")
+        break
+    notification.updateTitle(f"Running for {fmt(elapsed)}")
+    time.sleep(1)
 ```
 
 `receiver_name` resolves to `<package>.CarouselReceiver`, so the Java class name must match.
-
-Register it **from inside the service**, before you show the notification:
-
-```python
-service = get_python_service()
-service.startForeground(notification.id, builder.build(), foreground_type)
-register_carousel_button_listener()
-```
 
 ## Help
 
