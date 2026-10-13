@@ -116,7 +116,7 @@ public class CarouselReceiver extends BroadcastReceiver {
   Java holds can be garbage-collected and the calls silently stop.
 
 ```python
-# services/wallpaper.py
+# ./wallpaper.py
 from jnius import PythonJavaClass, java_method, autoclass
 from android_notify import Notification
 from android_notify.config import get_package_name
