@@ -1,9 +1,9 @@
-You Run your **Python** code from a Notification Button without opening the app and
+To Run your **Python** code from a Notification Button without opening the app and
 **without `python-osc`**, The Java receiver forwards the tap straight to a Python
 listener object in the same process.
 
 Side Note: The older [Communicate with Service](How-to-Use-Buttons-to-Communicate-with-Service)
-page does the same job by sending OSC/UDP to the service.
+page can do the same job by sending OSC/UDP to the service.
 
 ## Point to needed files
 
