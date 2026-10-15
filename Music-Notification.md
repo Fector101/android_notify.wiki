@@ -17,7 +17,7 @@ The music module is Android + Kivy only (it builds on `pyjnius` and Kivy's `Even
 Add `android-notify` to your `buildozer.spec` requirements:
 
 ```ini
-requirements = python3, kivy, pyjnius, https://github.com/Fector101/android_notify/archive/main.zip
+requirements = python3, kivy, pyjnius, android-notify==1.61.10
 ```
 
 A small Java bridge file is required so transport controls from the notification reach Python. You won't write any Java; the whole file is copy-pasted from below, and you only only have to add the gradle dependency in your`buildozer.spec`
