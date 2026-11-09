@@ -1,54 +1,138 @@
-# Music Notifications
+# Media Notifications
 
-Android Notify ships a full media notification for music playback in Kivy apps:
+Android Notify ships a full media notification for audio and video playback in
+Kivy apps:
 
-- `MusicNotification` - a media-style notification with a system `MediaSession`. Play / pause / next / previous controls are shown on the notification, the lock screen and Quick Settings, and the seek bar moves (and seeks) on its own.
-- `SoundLoader` - an Android `MediaPlayer` wrapper with Kivy events (`on_load`, `on_play`, `on_pause`, `on_seek`, `on_complete`).
-- `requestAllFilesAccess()` - a helper that opens the "All files access" permission screen on Android 11+.
+- `MediaNotification` - a media-style notification with a system `MediaSession`.
+  Play / pause / next / previous controls appear on the notification, the lock
+  screen and Quick Settings, and the seek bar moves (and seeks) on its own.
+- `SoundLoader` - an Android `MediaPlayer` wrapper with Kivy events (`on_load`,
+  `on_play`, `on_pause`, `on_seek`, `on_complete`).
+- `MediaPermissionHandler` - helpers to check and request `READ_MEDIA_AUDIO`
+  (Android 13+) / `READ_EXTERNAL_STORAGE` (Android 12 and below).
 
-The whole point: button presses and seek commands typed from the notification are routed **back into your `SoundLoader` automatically**. You only react to its state events; you never re-post or poll the notification yourself.
+The whole point: button presses and seek commands typed from the notification are
+routed **back into your media controller automatically**. You only react to its
+state events; you never re-post or poll the notification yourself.
 
-```{note}
-The music module is Android + Kivy only (it builds on `pyjnius` and Kivy's `EventDispatcher`).
-```
+The notification does not depend on `SoundLoader` directly. It works against any
+object that satisfies the small `IMediaController` contract:
+
+- `source` (property) - current media path or `content://` URI.
+- `play()` / `pause()` / `seek(seconds)`.
+- `get_pos()` - current position in seconds.
+- `length` (property) - duration in seconds.
+- `state` (property) - `"play"` or anything else (treated as paused).
+
+`SoundLoader` already implements this, so most apps can use it as-is. Pass a Kivy
+`Sound` (or any wrapper) to use a different player - just keep the contract above.
+
+> **Note:** The media notification module is Android + Kivy only (it builds on
+> `pyjnius` and Kivy's `EventDispatcher`). It does not run on desktop.
 
 ## Setup
 
-Add `android-notify` to your `buildozer.spec` requirements:
-
-```ini
-requirements = python3, kivy, pyjnius, android-notify==1.61.10
-```
-
-A small Java bridge file is required so transport controls from the notification reach Python. You won't write any Java; the whole file is copy-pasted from below, and you only only have to add the gradle dependency in your`buildozer.spec`
-
-Point buildozer to bridge in `buildozer.spec`:
+The transport controls are wired through a small **pre-compiled Java bridge**
+(`io.github.fector101:android-notify-music-bridge`), published on Maven Central.
+You do not write or copy any Java - add one line to `buildozer.spec`:
 
 ```ini
 android.gradle_dependencies = io.github.fector101:android-notify-music-bridge:1.0.1
 ```
-> [!NOTE]
-> If the gradle_dependencies is missing, the notification will still build successfully, but the media control buttons and slider won't function.
+
+`mavenCentral()` is already included in the Gradle project buildozer generates,
+so no extra repository line is needed.
+
+> **Note:** If the bridge dependency cannot be resolved the notification still
+> builds, but the media buttons do nothing.
+
 ## Reading audio files
 
-To load a track by absolute path (e.g. `/storage/emulated/0/Music/song.mp3`) you need to ask for **All files access** on Android 11+:
+`SoundLoader.load()` accepts either an absolute file path or a `content://` URI.
+
+Playing audio **requires the audio read permission**: `READ_MEDIA_AUDIO` on
+Android 13+, `READ_EXTERNAL_STORAGE` on Android 12 and below. This applies to
+external-storage files too - including `Ringtones`, `Notifications` and `Alarms`
+under `/storage/emulated/0/...`. Without it, `SoundLoader.load()` fails with
+`Couldn't open asset`:
 
 ```python
-from android_notify.media.music.helper import requestAllFilesAccess
-
-requestAllFilesAccess()
+sound = SoundLoader.load("/storage/emulated/0/Ringtones/my_ringtone.ogg")
 ```
 
-```{caution}
-`MANAGE_EXTERNAL_STORAGE` ("All files access") is a restricted permission under Google Play policy. For Play-published apps, prefer `READ_MEDIA_AUDIO` (Android 13+) / `READ_EXTERNAL_STORAGE` (Android 12 and below) with the Storage Access Framework (`ACTION_OPEN_DOCUMENT`) instead.
+> **Note:** `SoundLoader.load()` routes sources that start with `content://`
+> through the resolver and everything else straight to the file. Pass
+> `use_path=True` only if a real file path happens to start with `content://`.
+
+Declare both permissions - plus `POST_NOTIFICATIONS` for the notification itself -
+in `buildozer.spec`:
+
+```ini
+android.permissions = POST_NOTIFICATIONS, (name=android.permission.READ_EXTERNAL_STORAGE;maxSdkVersion=32), READ_MEDIA_AUDIO
 ```
+
+Then check/request the audio permission at runtime:
+
+```python
+from android_notify.media.music import MediaPermissionHandler
+
+if not MediaPermissionHandler.has_permission_to_access_audio_files():
+    MediaPermissionHandler.ask_permission_to_access_audio_files(callback=on_granted)
+    return
+```
+
+Then query `MediaStore` for each track's `_id` and turn it into a `content://`
+URI. The `_id` is per-device, so it can only be discovered by querying - never
+hardcode it:
+
+```python
+from jnius import autoclass
+
+from android_notify.config import get_python_activity_context
+
+
+def scan_audio_files():
+    resolver = get_python_activity_context().getContentResolver()
+    collection = autoclass("android.provider.MediaStore$Audio$Media").EXTERNAL_CONTENT_URI
+    cursor = resolver.query(
+        collection, ["_id", "title", "artist", "duration"], None, None, None
+    )
+    tracks = []
+    if cursor:
+        id_idx = cursor.getColumnIndex("_id")
+        title_idx = cursor.getColumnIndex("title")
+        artist_idx = cursor.getColumnIndex("artist")
+        duration_idx = cursor.getColumnIndex("duration")
+        while cursor.moveToNext():
+            media_id = cursor.getLong(id_idx)
+            tracks.append({
+                "uri": f"content://media/external/audio/media/{media_id}",
+                "title": cursor.getString(title_idx) or "(unknown title)",
+                "artist": cursor.getString(artist_idx) or "",
+                "duration": cursor.getLong(duration_idx),
+            })
+        cursor.close()
+    return tracks
+
+
+tracks = scan_audio_files()
+if tracks:
+    sound = SoundLoader.load(tracks[0]["uri"])
+else:
+    sound = None  # no audio found - show an empty state instead
+```
+
+> **Caution:** Don't request the `_data` (file path) column: it is restricted on
+> Android 10+, so read tracks through the `content://` URI built from `_id`
+> instead. Also avoid `MANAGE_EXTERNAL_STORAGE` ("All files access") - it is a
+> restricted permission under Google Play policy.
 
 ## Minimal example
 
-The notification is built when the sound finishes loading (its `on_load`
-event) and is dispatched automatically. `setSoundLoader` handles both call
-orders: wire it before the load completes (it waits for `on_load`), or after
-the sound is already loaded (it builds the notification immediately).
+The notification is built when the media controller finishes loading (its
+`on_load` event) and is dispatched automatically. `setMediaController` handles
+both call orders: wire it before the load completes (it waits for `on_load`), or
+after the controller is already loaded (it builds the notification immediately).
 
 ```python
 import os
@@ -56,35 +140,35 @@ import os
 from kivy.app import App
 from kivy.uix.button import Button
 
-from android_notify.media.music import MusicNotification
-from android_notify.media.music.helper import SoundLoader, requestAllFilesAccess
+from android_notify.media import MediaNotification
+from android_notify.media.music import SoundLoader
 
-TRACK = "/storage/emulated/0/Music/test.mp3"
+# An external-storage ringtone. Reading it needs the audio permission (see
+# "Reading audio files"); otherwise the load fails with "Couldn't open asset".
+TRACK = "/storage/emulated/0/Ringtones/my_ringtone.ogg"
 
 
 class MyApp(App):
     def build(self):
-        requestAllFilesAccess()
-
-        # 1) The notification: builds a media notification and wires it to
-        #    the same player.
-        self.notification = MusicNotification(
-            on_next=self.next_track,
-            on_previous=self.previous_track,
-        )
-        self.notification.setTitle(os.path.splitext(os.path.basename(TRACK))[0])
-        self.notification.setArtist("Example Artist")
-
-        # 2) The player: prepares the MediaPlayer asynchronously,
-        #    fires on_load when ready.
+        # 1) The player: prepares the MediaPlayer asynchronously and fires
+        #    on_load when ready.
         self.sound = SoundLoader.load(TRACK)
         self.sound.loop = True
         self.sound.bind(on_load=self.on_loaded)
         self.sound.bind(on_complete=self.on_track_finished)
         self.sound.bind(state=self.on_state_changed)
 
-        self.notification.setSoundLoader(self.sound)
-        self.notification.set_skip_available(has_next=False, has_prev=False)
+        # 2) The notification: builds a media notification and wires it to the
+        #    same player. Pass the skip callbacks up front (or later with
+        #    setNext()/setPrev()).
+        self.notification = MediaNotification(
+            self.sound,
+            on_next=self.next_track,
+            on_previous=self.previous_track,
+        )
+        self.notification.setNowPlaying(
+            os.path.splitext(os.path.basename(TRACK))[0], "Example Artist"
+        )
 
         return Button(text="Playing...")
 
@@ -116,16 +200,112 @@ if __name__ == "__main__":
     MyApp().run()
 ```
 
-Two ready-to-run variants ship inside the package:
+Ready-to-run variants live in the repository under `examples/music/`:
 
-- `android_notify/media/music/examples/simple_example.py` - load + play only.
-- `android_notify/media/music/examples/example_1.py` - full player UI with loop toggle, end-of-track handling and next/previous wiring.
+- `examples/music/kivy2_android_only/simple_example.py` - standalone player:
+  MediaStore scan, load and play, with the notification bound to `SoundLoader`.
+- `examples/music/kivy2_android_only/example_1.py` - compact player: transport
+  controls, Repeat toggle, auto-advance and an in-app log panel.
+- `examples/music/kivy2_android_only/full_app_example.py` - full app: track list,
+  draggable seek bar, loop/shuffle, auto-advance and album art.
+- `examples/music/kivy3/example.py` - plain controller (Kivy `SoundLoader` with
+  no events) driven through `syncPlaybackState()`.
+- `examples/music/kivy3/full_app_example.py` - full-size plain-controller player:
+  track list, seek bar, loop and auto-advance.
+
+## Controllers that don't dispatch events
+
+`SoundLoader` is a Kivy `EventDispatcher`, so it emits `state`, `on_load` and
+`on_seek` and the notification updates itself automatically. A plain object that
+only fulfills the `IMediaController` contract, however, has no events to bind to.
+In that case the notification:
+
+- still routes its own play / pause / seek / next / previous buttons into your
+  controller, and refreshes itself after a transport button press;
+- will **not** notice playback changes your own code makes (e.g. a play button in
+  your UI) unless you tell it.
+
+Track changes don't need `syncPlaybackState()`: `setTitle()` / `setArtist()` /
+`setNowPlaying()` update the live notification directly.
+
+Call `syncPlaybackState()` whenever your code changes playback on a non-dispatching
+controller. Call it once after the player becomes ready too, so the notification
+gets built:
+
+```python
+from android_notify.media import MediaNotification
+
+
+class MyPlayer:
+    def __init__(self):
+        self.source = "/storage/emulated/0/Ringtones/my_ringtone.ogg"
+        self.state = "stop"
+        self.length = 0.0
+        self._pos = 0.0
+        # ... start your own audio backend here ...
+
+    def play(self):
+        self.state = "play"
+        # ... start the backend, then tell the notification:
+        self.notification.syncPlaybackState()
+
+    def pause(self):
+        self.state = "pause"
+        self.notification.syncPlaybackState()
+
+    def seek(self, seconds):
+        self._pos = seconds
+        self.notification.syncPlaybackState()
+
+    def get_pos(self):
+        return self._pos
+
+
+player = MyPlayer()
+player.notification = MediaNotification(player)
+# once your backend is ready:
+player.notification.syncPlaybackState()
+```
+
+> **Note:** `syncMediaSession()` only updates the seek bar and playback state;
+> `syncPlaybackState()` additionally flips the play/pause icon and builds the
+> notification if it hasn't been built yet. Prefer `syncPlaybackState()` for
+> plain controllers.
+
+### Kivy `SoundLoader` as a plain controller
+
+The tested Melo app wraps Kivy's own `kivy.core.audio.SoundLoader` in a plain
+controller. On Android, ask Kivy for the framework `android` audio provider
+explicitly. With the SDL3 bootstrap, Kivy's default choice suspends its audio
+device when the activity pauses, so playback stops when the app is backgrounded
+or the screen turns off. The `android` provider keeps playing.
+
+```python
+from android_notify.config import on_android_platform
+
+try:
+    from kivy.core.audio_output import SoundLoader as KivySoundLoader
+except ModuleNotFoundError:
+    from kivy.core.audio import SoundLoader as KivySoundLoader
+
+
+def load_kivy_sound(path):
+    if on_android_platform():
+        return KivySoundLoader.load(path, audio_output_provider="android")
+    return KivySoundLoader.load(path)
+```
+
+Kivy's own `SoundLoader` plays file paths only; it does not support `content://`
+URIs and has no `on_complete` event. It also has no `pause()`, so the Melo
+controller stops the sound, remembers the position and seeks back on resume.
 
 ## `SoundLoader` reference
 
-`SoundLoader.load(source)` returns the **singleton** instance, so calling it again reuses the same player (call `unload()` first to release the old track).
+`SoundLoader.load(source)` returns the **singleton** instance, so calling it
+again reuses the same player (call `unload()` first to release the old track).
 
-- `sound.state` - `'stop'`, `'play'` or `'pause'` (a Kivy `ObjectProperty`, so `sound.bind(state=...)` works).
+- `sound.state` - `'stop'`, `'play'` or `'pause'` (a Kivy `ObjectProperty`, so
+  `sound.bind(state=...)` works).
 - `sound.loop` - when `True`, the track restarts from 0 after finishing.
 - `sound.length` - duration in seconds (once loaded).
 - `sound.play()` / `sound.pause()` / `sound.stop()` - control playback.
@@ -134,12 +314,46 @@ Two ready-to-run variants ship inside the package:
 - `sound.unload()` - release the MediaPlayer.
 - Events: `on_load`, `on_play`, `on_pause`, `on_stop`, `on_seek`, `on_complete`.
 
-## `MusicNotification` reference
+After a track ends, `get_pos()` and `length` report the finished duration without
+querying the underlying `MediaPlayer` (which is leaving the playback state and
+would raise `IllegalStateException`). React to `on_complete` to advance instead
+of polling position on the `stop` transition.
 
-- `MusicNotification(on_next=None, on_previous=None)` - create the notification; pass callbacks for the skip buttons.
-- `setTitle(text)` / `setArtist(text)` - track metadata (also shown on the lock screen).
-- `setSoundLoader(sound)` - bind a `SoundLoader`; wires state/load/seek updates to the notification automatically. Builds on `on_load`, or immediately if the sound is already loaded.
-- `set_skip_available(has_next, has_prev)` - show/hide the previous/next buttons depending on your queue.
-- `updateProgressBar()` - sync the seek bar/play state (called automatically).
-- `refresh()` - re-post the built notification.
-- `release()` - clean up the `MediaSession` (call it in `App.on_stop()`).> 
+## `MediaNotification` reference
+
+`MediaNotification` is a singleton too: constructing it again for a new track
+refreshes the bound controller and skip callbacks and rebuilds the notification.
+
+- `MediaNotification(mediaController, on_next=None, on_previous=None)` - create
+  the notification and bind a media controller (e.g. a `SoundLoader`); pass
+  callbacks for the skip buttons.
+- `setNowPlaying(title, artist)` - set the track metadata and immediately update
+  the live notification (title, artist, artwork and lock-screen metadata) in one
+  step. Preferred on a track change.
+- `setTitle(text)` / `setArtist(text)` - track metadata (also shown on the lock
+  screen). Each one updates the live notification if it has already been built,
+  so an existing notification never shows a stale track.
+- `setLargeIcon(music_path=None, img_path=None)` - choose the large icon from the
+  current media file's embedded art (`music_path`) or an explicit image
+  (`img_path`). When the file has no embedded art, the default app icon is used
+  instead, so switching to an artless track does not keep the previous cover.
+- `setMediaController(media_controller)` - bind or replace the media controller;
+  wires state/load/seek updates to the notification automatically when the
+  controller dispatches them. Builds on `on_load`, or immediately if the
+  controller is already loaded. Re-binding the same controller instance is a
+  no-op (no duplicate handlers). For a plain controller without those events, see
+  "Controllers that don't dispatch events".
+- `setNext(callback)` / `setPrev(callback)` - set the next/previous track
+  callbacks; an explicit `None` clears the matching action. Buttons and the
+  `MediaSession` actions follow the registered callbacks.
+- `syncMediaSession()` - sync the seek bar and playback state (called
+  automatically).
+- `syncPlaybackState()` - flip the play/pause icon, sync the seek bar and build
+  the notification if needed. Call it after your own code changes playback on a
+  controller that does not dispatch `state`/`on_seek` events.
+- `refresh()` - re-post the built notification, re-applying the current
+  title/artist/artwork and `MediaSession` metadata first.
+- `release()` - final teardown of the shared `MediaSession` (call it once in
+  `App.on_stop()`). `MediaNotification` is a singleton that reuses one
+  `MediaSession` for the whole app, so don't release between tracks - only the
+  `SoundLoader` is swapped per track.
