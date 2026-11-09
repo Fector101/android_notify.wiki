@@ -1,5 +1,3 @@
-# Media Notifications
-
 Android Notify ships a full media notification for audio and video playback in
 Kivy apps:
 
